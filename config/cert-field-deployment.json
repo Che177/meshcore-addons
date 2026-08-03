@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "deployment_name": "cert-field-deployment",
+  "meshcore": {
+    "repository": "https://github.com/meshcore-dev/MeshCore.git",
+    "branch": "dev",
+    "commit": "626a82fd309c2cde9921a64102e28140b9883a6e"
+  },
+  "platformio": {
+    "build_platform": "Tbeam_SX1262_room_server",
+    "base_section": "LilyGo_TBeam_SX1262",
+    "environment": "",
+    "upload_port": "",
+    "flash_size_bytes": 4194304,
+    "partition_table_offset": 32768
+  },
+  "firmware": {
+    "advert_name": "Tbeam SX1262 Room",
+    "advert_lat": 0.0,
+    "advert_lon": 0.0,
+    "admin_password": "password",
+    "room_password": "hello"
+  },
+  "gpio_expander": {
+    "i2c_address": 32,
+    "service_switch": {
+      "name": "Service mode",
+      "pin": "GPIO_PA0",
+      "active_message": "Service mode enabled",
+      "inactive_message": "Service mode disabled"
+    },
+    "door_inputs": [
+      {
+        "name": "Side door",
+        "pin": "GPIO_PB1",
+        "active_message": "Side door opened",
+        "inactive_message": "Side door closed"
+      },
+      {
+        "name": "Rear door",
+        "pin": "GPIO_PB2",
+        "active_message": "Rear door opened",
+        "inactive_message": "Rear door closed"
+      }
+    ]
+  },
+  "timings": {
+    "debounce_ms": 50,
+    "poll_interval_ms": 10,
+    "initialize_retry_ms": 5000,
+    "diagnostic_interval_ms": 30000
+  },
+  "diagnostics": {
+    "mcp23017_contact_debug": false
+  }
+}

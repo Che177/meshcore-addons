@@ -1,0 +1,21 @@
+name: Build addon firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio==6.1.19
+      - name: Validate configuration code
+        run: python -m unittest discover -s tests -v
+      - name: Build from a clean checkout
+        run: ./build.sh --config config/cert-field-deployment.json

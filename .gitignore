@@ -3,3 +3,10 @@ platformio.local.ini
 *.bin
 *.elf
 .pio/
+.build/
+backups/
+dist/
+scripts/__pycache__/
+*.pyc
+src/generated/
+config/*.local.json

@@ -1,0 +1,22 @@
+diff --git a/examples/simple_room_server/main.cpp b/examples/simple_room_server/main.cpp
+index 41b63b6..b7d4fb1 100644
+--- a/examples/simple_room_server/main.cpp
++++ b/examples/simple_room_server/main.cpp
+@@ -6 +6,6 @@
++#if defined(ENABLE_ROOM_SERVER_EXTENSION) && ENABLE_ROOM_SERVER_EXTENSION == 1
++void roomServerExtensionBegin();
++void roomServerExtensionLoop(MyMesh& mesh);
++#endif
++
+ #ifdef ETHERNET_ENABLED
+@@ -35 +40,5 @@ void setup() {
++#if defined(ENABLE_ROOM_SERVER_EXTENSION) && ENABLE_ROOM_SERVER_EXTENSION == 1
++  roomServerExtensionBegin();
++#endif
++
+ #ifdef HAS_EXTERNAL_WATCHDOG
+@@ -151 +160,4 @@ void loop() {
++#if defined(ENABLE_ROOM_SERVER_EXTENSION) && ENABLE_ROOM_SERVER_EXTENSION == 1
++  roomServerExtensionLoop(the_mesh);
++#endif
+   the_mesh.loop();
