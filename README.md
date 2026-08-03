@@ -8,7 +8,7 @@ stages the addon sources into that checkout before invoking PlatformIO.
 
 MeshCore's `room.post`/`MyMesh::addSystemPost()` implementation remains upstream.
 This repository owns the MCP23017 driver, service-mode and door-contact behavior,
-deployment configuration, build artifacts, and safe flash workflow.
+deployment configuration, build artifacts, and flash workflow.
 
 ## Requirements
 
@@ -35,7 +35,6 @@ Each configuration owns all deployment values:
 
 - MeshCore repository, branch, and optional exact commit
 - PlatformIO build platform, base section, optional environment name and port
-- Flash size and partition-table offset used by backup verification
 - Room name, location, and default room/admin passwords
 - MCP23017 address, service switch, door names, pins, and post messages
 - Debounce, polling, retry, and diagnostic intervals
@@ -60,7 +59,7 @@ deployment overrides.
 ## Build
 
 For a complete clean-machine walkthrough, including configuration, artifact
-inspection, backup, and flashing, see [`build.md`](build.md).
+inspection, and flashing, see [`build.md`](build.md).
 
 ```bash
 ./build.sh
@@ -79,7 +78,7 @@ The build script:
 
 Normal builds never access or upload to hardware.
 
-## Flash with configuration preservation
+## Flash
 
 ```bash
 ./build.sh flash --port /dev/ttyUSB0
@@ -90,45 +89,11 @@ PlatformIO to upload, the script:
 
 1. Shows the deployment, environment, resolved MeshCore SHA, artifacts, and port.
 2. Requires confirmation unless `--yes` was supplied.
-3. Reads the entire ESP32 flash into a timestamped backup.
-4. Verifies the backup size and records its SHA-256 digest.
-5. Compares the installed partition table with the newly built table.
-6. Aborts without uploading if any backup or compatibility check fails.
+3. Uploads the firmware with PlatformIO.
 
-Sensitive backups are stored separately from build artifacts:
-
-```text
-backups/<deployment>/<UTC-build-timestamp>/<device-MAC>-full-flash.bin
-```
-
-The adjacent backup manifest records the device, firmware revisions, hashes, and
-partition check. The complete `backups/` tree is Git-ignored and must never be
-published as a CI or release artifact.
-
-Normal PlatformIO upload does not intentionally erase settings partitions. The
-raw backup provides recovery for identity keys, settings, filesystem contents,
-partition table, and the previous application if a recovery is later required.
-
-## Restoring a backup
-
-Restoration is deliberately not automated because writing a full raw image to
-the wrong ESP32 is destructive. To recover a device:
-
-1. Verify the device MAC and the SHA-256 value in its backup manifest.
-2. Disconnect every other serial ESP32.
-3. Locate PlatformIO's `core_dir` and `python_exe` with:
-   `pio system info --json-output`.
-4. Use that Python executable with
-   `<core_dir>/packages/tool-esptoolpy/esptool.py`.
-5. After substituting the reviewed port and backup path, run:
-
-```text
-<python_exe> <core_dir>/packages/tool-esptoolpy/esptool.py \
-  --chip esp32 --port <serial-port> write_flash 0x0 <full-flash-backup.bin>
-```
-
-This overwrites the complete target flash. Review the backup manifest and target
-device again immediately before running it.
+The flash command does not create a device backup or compare partition tables.
+PlatformIO writes the bootloader, partition table, application, and required
+metadata regions for the selected environment.
 
 ## MCP23017 diagnostics
 
@@ -152,5 +117,4 @@ These paths are intentionally untracked:
 - `upstream/` — managed canonical MeshCore checkout
 - `.build/` — transient build context
 - `dist/` — local firmware binaries and manifests
-- `backups/` — sensitive full-device backups
 - `src/generated/` — generated configuration headers

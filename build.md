@@ -134,7 +134,7 @@ usually begin with `/dev/cu.`.
 If exactly one serial device is connected, the flash command can detect it. Using
 `--port` explicitly is safer.
 
-## 7. Back up and flash
+## 7. Flash
 
 ```bash
 ./build.sh flash \
@@ -146,24 +146,9 @@ Replace `/dev/ttyUSB0` with the reviewed device port. The script shows the
 deployment, environment, MeshCore commit, artifact directory, and port before
 asking for confirmation.
 
-After confirmation, it must complete these steps before uploading:
-
-1. Read the connected ESP32 MAC address.
-2. Read and verify the complete 4 MiB flash image.
-3. Store a SHA-256 manifest beside the backup.
-4. Compare the installed and newly built partition tables.
-5. Abort if backup or partition verification fails.
-6. Upload only after every preservation check passes.
-
-Sensitive backups are kept outside the build artifacts at:
-
-```text
-backups/cert-field-deployment/<UTC-build-timestamp>/<device-MAC>-full-flash.bin
-```
-
-The complete `backups/` directory is ignored by Git. Do not publish it because it
-contains the device identity, private key, settings, filesystem, and previous
-firmware.
+After confirmation, the script uploads the bootloader, partition table,
+application, and required metadata with PlatformIO. It does not create a device
+backup or compare the installed and newly built partition tables.
 
 ## 8. Enable MCP23017 diagnostics when needed
 
@@ -198,10 +183,5 @@ timestamped artifact directory. It does not mutate the selected configuration.
 - **Patch does not apply:** the selected MeshCore commit is not compatible with
   the current extension patch; return to the tested pinned commit or update the patch.
 - **No unique serial device:** specify the reviewed port with `--port`.
-- **Partition layout differs:** the full backup is retained, but flashing is
-  intentionally aborted. Review the old and new layouts before proceeding.
 - **Serial permission denied on Linux:** grant your account access to the serial
   device using the mechanism appropriate for your distribution, then reconnect it.
-
-Full raw-flash restoration is intentionally not automated. See the restoration
-section in [`README.md`](README.md) before attempting recovery.

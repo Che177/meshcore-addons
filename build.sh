@@ -16,13 +16,12 @@ Usage: ./build.sh [build|flash] [options]
 
 Options:
   --config FILE  Named deployment configuration (default: cert-field-deployment.json)
-  --port PORT    Serial port used for backup and upload
+  --port PORT    Serial port used for upload
   --yes          Skip the flash confirmation prompt
   -h, --help     Show this help
 
 The build command never accesses or uploads to attached hardware. The flash
-command builds first, confirms the target, creates and verifies a full raw-flash
-backup, checks partition compatibility, and only then uploads the firmware.
+command builds first, confirms the target, and uploads the firmware.
 EOF
 }
 
@@ -118,21 +117,16 @@ echo "  Environment: $ENVIRONMENT"
 echo "  MeshCore commit: $MESHCORE_COMMIT"
 echo "  Artifacts: $ARTIFACT_DIR"
 echo "  Serial port: $UPLOAD_PORT"
-echo "  A full raw-flash backup will be required before upload."
 
 if [[ "$ASSUME_YES" != 1 ]]; then
-  read -r -p "Back up this device and flash it? [y/N] " response
+  read -r -p "Flash this device? [y/N] " response
   case "$response" in
     [yY]|[yY][eE][sS]) ;;
     *) echo "Aborted."; exit 0 ;;
   esac
 fi
 
-python3 "$ROOT_DIR/scripts/backup_device.py" \
-  --context "$CONTEXT_FILE" \
-  --port "$UPLOAD_PORT"
-
-echo "Backup and partition-layout verification succeeded. Uploading firmware..."
+echo "Uploading firmware..."
 pio run \
   --project-dir "$UPSTREAM_DIR" \
   --environment "$ENVIRONMENT" \

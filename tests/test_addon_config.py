@@ -9,7 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from addon_config import ConfigError, load_and_validate, render_header, render_platformio
+from addon_config import (
+    ConfigError,
+    load_and_validate,
+    render_firmware_header,
+    render_header,
+    render_platformio,
+)
 
 
 class AddonConfigTests(unittest.TestCase):
@@ -31,7 +37,7 @@ class AddonConfigTests(unittest.TestCase):
             "Tbeam_SX1262_room_server-meshcore-addons",
         )
         self.assertEqual(config["gpio_expander"]["i2c_address"], 0x20)
-        self.assertEqual(len(config["gpio_expander"]["door_inputs"]), 2)
+        self.assertEqual(len(config["gpio_expander"]["door_inputs"]), 4)
 
     def test_empty_commit_follows_configured_branch(self):
         data = copy.deepcopy(self.default_data)
@@ -49,9 +55,15 @@ class AddonConfigTests(unittest.TestCase):
         self.assertIn("{GPIO_PB2, \"Rear door\"", header)
 
     def test_platformio_debug_flag_is_independent(self):
-        generated = render_platformio(load_and_validate(self.default_path))
+        config = load_and_validate(self.default_path)
+        generated = render_platformio(config)
         self.assertIn("-D ENABLE_ROOM_SERVER_EXTENSION=1", generated)
         self.assertIn("-D ENABLE_MCP23017_CONTACT_DEBUG=0", generated)
+        self.assertIn("-include examples/simple_room_server/meshcore_addons/generated/FirmwareConfig.h", generated)
+        self.assertNotIn("ADMIN_PASSWORD", generated)
+
+        header = render_firmware_header(config)
+        self.assertIn('#define ADMIN_PASSWORD "password"', header)
 
     def test_duplicate_input_pin_is_rejected(self):
         data = copy.deepcopy(self.default_data)

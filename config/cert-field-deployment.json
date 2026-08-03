@@ -10,9 +10,7 @@
     "build_platform": "Tbeam_SX1262_room_server",
     "base_section": "LilyGo_TBeam_SX1262",
     "environment": "",
-    "upload_port": "",
-    "flash_size_bytes": 4194304,
-    "partition_table_offset": 32768
+    "upload_port": ""
   },
   "firmware": {
     "advert_name": "Tbeam SX1262 Room",
@@ -41,6 +39,18 @@
         "pin": "GPIO_PB2",
         "active_message": "Rear door opened",
         "inactive_message": "Rear door closed"
+      },
+      {
+        "name": "GPIO_PB3",
+        "pin": "GPIO_PB3",
+        "active_message": "GPIO_PB3 shorted",
+        "inactive_message": "GPIO_PB3 not shorted"
+      },
+      {
+        "name": "GPIO_PB4",
+        "pin": "GPIO_PB4",
+        "active_message": "GPIO_PB4 shorted",
+        "inactive_message": "GPIO_PB4 not shorted"
       }
     ]
   },

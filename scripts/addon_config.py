@@ -85,8 +85,6 @@ def load_and_validate(path):
     configured_environment = _require(platformio, "environment", str, "platformio").strip()
     environment = configured_environment or f"{build_platform}-meshcore-addons"
     upload_port = _require(platformio, "upload_port", str, "platformio").strip()
-    flash_size_bytes = _positive_integer(platformio, "flash_size_bytes", "platformio")
-    partition_table_offset = _positive_integer(platformio, "partition_table_offset", "platformio")
     for label, value in (("build_platform", build_platform),
                          ("base_section", base_section),
                          ("environment", environment)):
@@ -157,8 +155,6 @@ def load_and_validate(path):
             "base_section": base_section,
             "environment": environment,
             "upload_port": upload_port,
-            "flash_size_bytes": flash_size_bytes,
-            "partition_table_offset": partition_table_offset,
         },
         "firmware": firmware_values,
         "gpio_expander": {
@@ -173,6 +169,16 @@ def load_and_validate(path):
 
 def _c_string(value):
     return json.dumps(value, ensure_ascii=True)
+
+
+def render_firmware_header(config):
+    firmware = config["firmware"]
+    return f'''#pragma once
+
+#define ADVERT_NAME {_c_string(firmware["advert_name"])}
+#define ADMIN_PASSWORD {_c_string(firmware["admin_password"])}
+#define ROOM_PASSWORD {_c_string(firmware["room_password"])}
+'''
 
 
 def render_header(config):
@@ -248,11 +254,9 @@ def render_platformio(config):
 extends = {base}
 {upload_port}build_flags =
   ${{{base}.build_flags}}
-  -D ADVERT_NAME='{_c_string(firmware["advert_name"])}'
   -D ADVERT_LAT={firmware["advert_lat"]}
   -D ADVERT_LON={firmware["advert_lon"]}
-  -D ADMIN_PASSWORD='{_c_string(firmware["admin_password"])}'
-  -D ROOM_PASSWORD='{_c_string(firmware["room_password"])}'
+  -include examples/simple_room_server/meshcore_addons/generated/FirmwareConfig.h
   -D ENABLE_ROOM_SERVER_EXTENSION=1
   -D ENABLE_MCP23017_CONTACT_DEBUG={debug}
   -I examples/simple_room_server

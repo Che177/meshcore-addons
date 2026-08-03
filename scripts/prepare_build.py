@@ -7,7 +7,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from addon_config import ConfigError, load_and_validate, render_header, render_platformio
+from addon_config import (
+    ConfigError,
+    load_and_validate,
+    render_firmware_header,
+    render_header,
+    render_platformio,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -124,6 +130,7 @@ def main():
     generated = staged / "generated"
     generated.mkdir(parents=True, exist_ok=True)
     (generated / "AddonConfig.h").write_text(render_header(config))
+    (generated / "FirmwareConfig.h").write_text(render_firmware_header(config))
     (upstream / "platformio.local.ini").write_text(render_platformio(config))
 
     addon_commit, addon_dirty = addon_state()
@@ -137,8 +144,6 @@ def main():
         "environment": config["platformio"]["environment"],
         "build_platform": config["platformio"]["build_platform"],
         "upload_port": config["platformio"]["upload_port"],
-        "flash_size_bytes": config["platformio"]["flash_size_bytes"],
-        "partition_table_offset": config["platformio"]["partition_table_offset"],
         "meshcore_repository": config["meshcore"]["repository"],
         "meshcore_branch": config["meshcore"]["branch"],
         "meshcore_requested_commit": config["meshcore"]["commit"],
@@ -149,9 +154,6 @@ def main():
         "upstream_dir": str(upstream),
         "artifact_dir": str(
             ROOT / "dist" / config["deployment_name"] / args.timestamp
-        ),
-        "backup_dir": str(
-            ROOT / "backups" / config["deployment_name"] / args.timestamp
         ),
     }
     context_path = Path(args.context_out).resolve()
