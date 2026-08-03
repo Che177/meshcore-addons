@@ -40,6 +40,13 @@ Each configuration owns all deployment values:
 - Debounce, polling, retry, and diagnostic intervals
 - Optional MCP23017 contact diagnostics
 
+All usable MCP23017 contact inputs are explicitly listed in the default
+configuration. Unassigned contacts use their GPIO pin name and post `shorted` or
+`not shorted`. Do not use GPIO_PA7 or GPIO_PB7 as contacts: the MCP23017 datasheet
+specifies GPA7 and GPB7 as output-only on the I2C device. The configuration
+validator rejects both pins. See the [Microchip MCP23017/MCP23S17 data
+sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf).
+
 `meshcore.commit` should normally contain a complete 40-character SHA. If it is
 an empty string, the build resolves the latest commit from the configured branch
 (normally `upstream/dev`) and records that resolved SHA in the build manifest; it

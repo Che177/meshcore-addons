@@ -6,8 +6,8 @@ from pathlib import Path
 
 
 PIN_VALUES = {
-    **{f"GPIO_PA{index}": index for index in range(8)},
-    **{f"GPIO_PB{index}": index + 8 for index in range(8)},
+    **{f"GPIO_PA{index}": index for index in range(7)},
+    **{f"GPIO_PB{index}": index + 8 for index in range(7)},
 }
 SAFE_NAME = re.compile(r"^[A-Za-z0-9_.-]+$")
 FULL_SHA = re.compile(r"^[0-9a-fA-F]{40}$")

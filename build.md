@@ -71,6 +71,13 @@ Review at least:
 
 The file must remain valid JSON; JSON comments are not supported.
 
+The default configuration explicitly maps every usable MCP23017 contact. Contacts
+without an assigned function use their GPIO name and `shorted`/`not shorted`
+messages. GPIO_PA7 and GPIO_PB7 must not be used as contact inputs because GPA7
+and GPB7 are output-only on the I2C MCP23017; configuration validation rejects
+them. See the [Microchip MCP23017/MCP23S17 data
+sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf).
+
 The default configuration pins this tested MeshCore commit:
 
 ```text

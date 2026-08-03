@@ -29,6 +29,48 @@
     },
     "door_inputs": [
       {
+        "name": "GPIO_PA1",
+        "pin": "GPIO_PA1",
+        "active_message": "GPIO_PA1 shorted",
+        "inactive_message": "GPIO_PA1 not shorted"
+      },
+      {
+        "name": "GPIO_PA2",
+        "pin": "GPIO_PA2",
+        "active_message": "GPIO_PA2 shorted",
+        "inactive_message": "GPIO_PA2 not shorted"
+      },
+      {
+        "name": "GPIO_PA3",
+        "pin": "GPIO_PA3",
+        "active_message": "GPIO_PA3 shorted",
+        "inactive_message": "GPIO_PA3 not shorted"
+      },
+      {
+        "name": "GPIO_PA4",
+        "pin": "GPIO_PA4",
+        "active_message": "GPIO_PA4 shorted",
+        "inactive_message": "GPIO_PA4 not shorted"
+      },
+      {
+        "name": "GPIO_PA5",
+        "pin": "GPIO_PA5",
+        "active_message": "GPIO_PA5 shorted",
+        "inactive_message": "GPIO_PA5 not shorted"
+      },
+      {
+        "name": "GPIO_PA6",
+        "pin": "GPIO_PA6",
+        "active_message": "GPIO_PA6 shorted",
+        "inactive_message": "GPIO_PA6 not shorted"
+      },
+      {
+        "name": "GPIO_PB0",
+        "pin": "GPIO_PB0",
+        "active_message": "GPIO_PB0 shorted",
+        "inactive_message": "GPIO_PB0 not shorted"
+      },
+      {
         "name": "Side door",
         "pin": "GPIO_PB1",
         "active_message": "Side door opened",
@@ -51,6 +93,18 @@
         "pin": "GPIO_PB4",
         "active_message": "GPIO_PB4 shorted",
         "inactive_message": "GPIO_PB4 not shorted"
+      },
+      {
+        "name": "GPIO_PB5",
+        "pin": "GPIO_PB5",
+        "active_message": "GPIO_PB5 shorted",
+        "inactive_message": "GPIO_PB5 not shorted"
+      },
+      {
+        "name": "GPIO_PB6",
+        "pin": "GPIO_PB6",
+        "active_message": "GPIO_PB6 shorted",
+        "inactive_message": "GPIO_PB6 not shorted"
       }
     ]
   },

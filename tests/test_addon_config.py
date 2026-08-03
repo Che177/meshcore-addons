@@ -37,7 +37,7 @@ class AddonConfigTests(unittest.TestCase):
             "Tbeam_SX1262_room_server-meshcore-addons",
         )
         self.assertEqual(config["gpio_expander"]["i2c_address"], 0x20)
-        self.assertEqual(len(config["gpio_expander"]["door_inputs"]), 4)
+        self.assertEqual(len(config["gpio_expander"]["door_inputs"]), 13)
 
     def test_empty_commit_follows_configured_branch(self):
         data = copy.deepcopy(self.default_data)
@@ -48,8 +48,10 @@ class AddonConfigTests(unittest.TestCase):
     def test_generated_header_declares_all_pins_and_door_table(self):
         header = render_header(load_and_validate(self.default_path))
         for bank in ("PA", "PB"):
-            for index in range(8):
+            for index in range(7):
                 self.assertIn(f"GPIO_{bank}{index}", header)
+        self.assertNotIn("GPIO_PA7", header)
+        self.assertNotIn("GPIO_PB7", header)
         self.assertIn("GPIO_EXPANDER_ADDRESS = 0x20", header)
         self.assertIn("{GPIO_PB1, \"Side door\"", header)
         self.assertIn("{GPIO_PB2, \"Rear door\"", header)
@@ -69,6 +71,12 @@ class AddonConfigTests(unittest.TestCase):
         data = copy.deepcopy(self.default_data)
         data["gpio_expander"]["door_inputs"][0]["pin"] = "GPIO_PA0"
         with self.assertRaisesRegex(ConfigError, "distinct"):
+            load_and_validate(self.write_config(data))
+
+    def test_output_only_pin_is_rejected(self):
+        data = copy.deepcopy(self.default_data)
+        data["gpio_expander"]["door_inputs"][0]["pin"] = "GPIO_PA7"
+        with self.assertRaisesRegex(ConfigError, "must be one of"):
             load_and_validate(self.write_config(data))
 
     def test_shifted_or_out_of_range_address_is_rejected(self):
