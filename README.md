@@ -59,6 +59,9 @@ deployment overrides.
 
 ## Build
 
+For a complete clean-machine walkthrough, including configuration, artifact
+inspection, backup, and flashing, see [`build.md`](build.md).
+
 ```bash
 ./build.sh
 ```
