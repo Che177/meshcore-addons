@@ -1,12 +1,21 @@
 {
+  // Leave this empty to use the default build target, or set a concrete label
+  // such as "tbeam-sx1262-room-addon" for your own variant naming.
   "platform": "",
+
   "i2c": {
+    // The MCP23017 breakout used by this addon commonly answers at 0x20,
+    // which is decimal 32. Change this if your board uses a different address.
     "address": 32
   },
+
   "contacts": [
     {
+      // GPIO pin name exposed by the MCP23017 mapping.
       "pin": "GPIO_PB1",
+      // Message posted when the contact changes to the active/open state.
       "active_message": "Side door opened",
+      // Message posted when the contact returns to the inactive/closed state.
       "inactive_message": "Side door closed"
     },
     {
@@ -15,13 +24,21 @@
       "inactive_message": "Rear door closed"
     }
   ],
+
   "service_switch": {
+    // The pin used as the service-mode switch.
     "pin": "GPIO_PA0",
+    // Messages posted when service mode is enabled or disabled.
     "active_message": "Service mode enabled",
     "inactive_message": "Service mode disabled"
   },
+
+  // Debounce delay before a contact transition is accepted as real.
   "debounce_ms": 50,
+  // How often the addon checks the MCP23017 snapshot.
   "poll_interval_ms": 10,
+  // Retry interval if the expander cannot be initialized.
   "initialize_retry_ms": 5000,
+  // How often the addon prints diagnostic status if initialization fails.
   "diagnostic_interval_ms": 30000
 }

@@ -11,16 +11,20 @@ I2C_ADDRESS="32"
 
 if [[ -f "$CONFIG_FILE" ]]; then
   PLATFORM="$(python3 - <<'PY' "$CONFIG_FILE"
-import json, sys
+import sys
+sys.path.append('/home/user/Projects-PR/meshcore-addon/scripts')
+from load_config import load_jsonc
 with open(sys.argv[1]) as fh:
-    data = json.load(fh)
+    data = load_jsonc(sys.argv[1])
 print(data.get('platform', ''))
 PY
 )"
   I2C_ADDRESS="$(python3 - <<'PY' "$CONFIG_FILE"
-import json, sys
+import sys
+sys.path.append('/home/user/Projects-PR/meshcore-addon/scripts')
+from load_config import load_jsonc
 with open(sys.argv[1]) as fh:
-    data = json.load(fh)
+    data = load_jsonc(sys.argv[1])
 print(data.get('i2c', {}).get('address', 32))
 PY
 )"

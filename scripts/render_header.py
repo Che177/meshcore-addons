@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-import json
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 config_path = ROOT / 'config' / 'addon-config.json'
 out_path = ROOT / 'src' / 'generated' / 'AddonConfig.h'
 
-with config_path.open() as fh:
-    cfg = json.load(fh)
+import sys
+sys.path.append(str(ROOT / 'scripts'))
+from load_config import load_jsonc
+
+cfg = load_jsonc(config_path)
 
 platform = cfg.get('platform', '') or ''
 i2c_address = cfg.get('i2c', {}).get('address', 32)
