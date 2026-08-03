@@ -1,0 +1,27 @@
+{
+  "platform": "",
+  "i2c": {
+    "address": 32
+  },
+  "contacts": [
+    {
+      "pin": "GPIO_PB1",
+      "active_message": "Side door opened",
+      "inactive_message": "Side door closed"
+    },
+    {
+      "pin": "GPIO_PB2",
+      "active_message": "Rear door opened",
+      "inactive_message": "Rear door closed"
+    }
+  ],
+  "service_switch": {
+    "pin": "GPIO_PA0",
+    "active_message": "Service mode enabled",
+    "inactive_message": "Service mode disabled"
+  },
+  "debounce_ms": 50,
+  "poll_interval_ms": 10,
+  "initialize_retry_ms": 5000,
+  "diagnostic_interval_ms": 30000
+}

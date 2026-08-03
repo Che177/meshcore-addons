@@ -1,0 +1,5 @@
+upstream/
+platformio.local.ini
+*.bin
+*.elf
+.pio/
