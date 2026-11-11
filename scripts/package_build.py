@@ -52,6 +52,8 @@ def main():
             "build_platform",
             "meshcore_repository",
             "meshcore_branch",
+            "meshcore_release",
+            "meshcore_resolved_release",
             "meshcore_requested_commit",
             "meshcore_resolved_commit",
             "addon_commit",

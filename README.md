@@ -33,7 +33,7 @@ Select another named configuration with `--config`:
 
 Each configuration owns all deployment values:
 
-- MeshCore repository, branch, and optional exact commit
+- MeshCore repository, release channel, fallback branch, and optional exact commit
 - PlatformIO build platform, base section, optional environment name and port
 - Room name, location, and default room/admin passwords
 - MCP23017 address, service switch, door names, pins, and post messages
@@ -47,10 +47,17 @@ specifies GPA7 and GPB7 as output-only on the I2C device. The configuration
 validator rejects both pins. See the [Microchip MCP23017/MCP23S17 data
 sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf).
 
-`meshcore.commit` should normally contain a complete 40-character SHA. If it is
-an empty string, the build resolves the latest commit from the configured branch
-(normally `upstream/dev`) and records that resolved SHA in the build manifest; it
-does not rewrite the JSON file.
+The default `meshcore.release: "latest"` selects the newest published stable
+GitHub release whose tag starts with `meshcore.release_prefix` (`room-server-v`).
+Drafts and prereleases are excluded. Each build resolves the release again and
+records its tag and exact SHA in the manifest; it never rewrites the configuration.
+Release lookup failures stop the build rather than falling back to another version.
+
+`meshcore.commit` is empty by default. To pin a future build, set it to a complete
+40-character SHA; a nonempty commit takes precedence over release selection.
+The previous pin is retained in `_comment_commit` because JSON does not support
+comments. To follow a development branch instead, clear both `release` and
+`commit`; older configurations without `release` retain their branch behavior.
 
 If `platformio.environment` is empty, the environment is derived as:
 
@@ -76,7 +83,7 @@ The build script:
 
 1. Validates the selected configuration.
 2. Clones or fetches canonical MeshCore into the ignored `upstream/` directory.
-3. Checks out the configured commit, or resolves current `dev` when empty.
+3. Resolves the latest stable room-server release, unless an exact commit overrides it.
 4. Applies [`patches/0001-add-room-server-extension-hooks.patch`](patches/0001-add-room-server-extension-hooks.patch).
 5. Copies addon sources into the disposable checkout and generates configuration.
 6. Creates a deployment-specific PlatformIO environment and builds it.

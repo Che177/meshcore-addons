@@ -74,6 +74,12 @@ def load_and_validate(path):
     repository = _require(meshcore, "repository", str, "meshcore").strip()
     branch = _require(meshcore, "branch", str, "meshcore").strip()
     commit = _require(meshcore, "commit", str, "meshcore").strip().lower()
+    release = _require(meshcore, "release", str, "meshcore").strip() if "release" in meshcore else ""
+    release_prefix = _require(meshcore, "release_prefix", str, "meshcore").strip() if "release_prefix" in meshcore else "room-server-v"
+    if release not in ("", "latest"):
+        raise ConfigError("meshcore.release must be empty or 'latest'")
+    if release and not release_prefix:
+        raise ConfigError("meshcore.release_prefix cannot be empty")
     if not repository or not branch:
         raise ConfigError("meshcore.repository and meshcore.branch cannot be empty")
     if commit and not FULL_SHA.fullmatch(commit):
@@ -149,6 +155,8 @@ def load_and_validate(path):
             "repository": repository,
             "branch": branch,
             "commit": commit,
+            "release": release,
+            "release_prefix": release_prefix,
         },
         "platformio": {
             "build_platform": build_platform,

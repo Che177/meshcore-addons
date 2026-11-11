@@ -4,7 +4,10 @@
   "meshcore": {
     "repository": "https://github.com/meshcore-dev/MeshCore.git",
     "branch": "dev",
-    "commit": "626a82fd309c2cde9921a64102e28140b9883a6e"
+    "release": "latest",
+    "release_prefix": "room-server-v",
+    "commit": "",
+    "_comment_commit": "Optional pin: set commit to a full SHA. Previous pin: 626a82fd309c2cde9921a64102e28140b9883a6e"
   },
   "platformio": {
     "build_platform": "Tbeam_SX1262_room_server",

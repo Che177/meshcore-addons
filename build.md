@@ -62,7 +62,7 @@ nano config/cert-field-deployment.local.json
 
 Review at least:
 
-- `meshcore.commit`
+- `meshcore.release`, `meshcore.release_prefix`, and optional `meshcore.commit`
 - `firmware.advert_name`
 - `firmware.admin_password`
 - `firmware.room_password`
@@ -78,15 +78,19 @@ and GPB7 are output-only on the I2C MCP23017; configuration validation rejects
 them. See the [Microchip MCP23017/MCP23S17 data
 sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf).
 
-The default configuration pins this tested MeshCore commit:
+The default configuration follows the latest stable MeshCore room-server release:
 
-```text
-626a82fd309c2cde9921a64102e28140b9883a6e
+```json
+"release": "latest",
+"release_prefix": "room-server-v",
+"commit": ""
 ```
 
-Set `meshcore.commit` to an empty string only when you intentionally want the
-latest commit from the configured `meshcore.branch`. The resolved commit is
-recorded in the build manifest, and the configuration file is not rewritten.
+The previous pin remains in `_comment_commit` as a reference. To pin again, put a
+complete 40-character SHA in `meshcore.commit`; it overrides release selection.
+JSON does not support literal comments. Clear both `release` and `commit` only
+when you want the latest commit from `meshcore.branch` instead of a release.
+The resolved release tag and commit are recorded in the build manifest.
 
 ## 4. Build the firmware
 
@@ -179,8 +183,8 @@ Run the same command again:
 ./build.sh --config config/cert-field-deployment.local.json
 ```
 
-The script fetches the configured MeshCore branch, checks out the configured
-commit, reapplies the patch to the disposable checkout, and produces a new
+The script resolves the latest stable room-server release (or an explicit commit
+pin), reapplies the patch to the disposable checkout, and produces a new
 timestamped artifact directory. It does not mutate the selected configuration.
 
 ## Common failures
@@ -188,7 +192,7 @@ timestamped artifact directory. It does not mutate the selected configuration.
 - **`pio` not found:** install PlatformIO Core 6.1.19 and open a new terminal.
 - **Configuration error:** verify the JSON syntax and the field named in the error.
 - **Patch does not apply:** the selected MeshCore commit is not compatible with
-  the current extension patch; return to the tested pinned commit or update the patch.
+  the current extension patch; set an explicit compatible commit pin or update the patch.
 - **No unique serial device:** specify the reviewed port with `--port`.
 - **Serial permission denied on Linux:** grant your account access to the serial
   device using the mechanism appropriate for your distribution, then reconnect it.

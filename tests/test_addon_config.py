@@ -39,11 +39,24 @@ class AddonConfigTests(unittest.TestCase):
         self.assertEqual(config["gpio_expander"]["i2c_address"], 0x20)
         self.assertEqual(len(config["gpio_expander"]["door_inputs"]), 13)
 
-    def test_empty_commit_follows_configured_branch(self):
+    def test_empty_commit_follows_latest_release(self):
         data = copy.deepcopy(self.default_data)
         data["meshcore"]["commit"] = ""
         config = load_and_validate(self.write_config(data))
         self.assertEqual(config["meshcore"]["commit"], "")
+        self.assertEqual(config["meshcore"]["release"], "latest")
+
+    def test_legacy_config_retains_branch_selection(self):
+        data = copy.deepcopy(self.default_data)
+        del data["meshcore"]["release"]
+        config = load_and_validate(self.write_config(data))
+        self.assertEqual(config["meshcore"]["release"], "")
+
+    def test_optional_commit_pin_is_preserved(self):
+        data = copy.deepcopy(self.default_data)
+        data["meshcore"]["commit"] = "a" * 40
+        config = load_and_validate(self.write_config(data))
+        self.assertEqual(config["meshcore"]["commit"], "a" * 40)
 
     def test_generated_header_declares_all_pins_and_door_table(self):
         header = render_header(load_and_validate(self.default_path))

@@ -2,9 +2,12 @@
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
+from urllib.error import URLError
+from urllib.request import Request, urlopen
 from pathlib import Path
 
 from addon_config import (
@@ -41,6 +44,33 @@ def git(upstream, *arguments, capture=False):
     return run(["git", "-C", upstream, *arguments], capture=capture)
 
 
+def latest_release_tag(repository, prefix):
+    match = re.fullmatch(r"https://github\.com/([^/]+)/([^/]+?)(?:\.git)?/?", repository)
+    if not match:
+        raise ConfigError("latest release selection requires an HTTPS GitHub repository")
+    owner, repo = match.groups()
+    # GitHub's /latest endpoint can select the companion release instead.
+    for page in range(1, 101):
+        request = Request(
+            f"https://api.github.com/repos/{owner}/{repo}/releases?per_page=100&page={page}",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "meshcore-addons"},
+        )
+        try:
+            with urlopen(request, timeout=30) as response:
+                releases = json.load(response)
+        except (URLError, ValueError) as exc:
+            raise ConfigError(f"cannot resolve latest MeshCore release: {exc}") from exc
+        if not isinstance(releases, list):
+            raise ConfigError("unexpected GitHub releases response")
+        for release in releases:
+            if (not release.get("draft") and not release.get("prerelease")
+                    and release.get("tag_name", "").startswith(prefix)):
+                return release["tag_name"]
+        if len(releases) < 100:
+            break
+    raise ConfigError(f"no stable MeshCore release matches {prefix!r}")
+
+
 def prepare_checkout(config, upstream):
     repository = config["meshcore"]["repository"]
     branch = config["meshcore"]["branch"]
@@ -65,28 +95,26 @@ def prepare_checkout(config, upstream):
     if normalize_git_url(remote) != normalize_git_url(repository):
         raise ConfigError(f"upstream origin is {remote}, expected {repository}")
 
-    git(
-        upstream,
-        "fetch",
-        "--prune",
-        "origin",
-        f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
-    )
     requested_commit = config["meshcore"]["commit"]
     if requested_commit:
         try:
             git(upstream, "cat-file", "-e", f"{requested_commit}^{{commit}}")
         except subprocess.CalledProcessError:
             git(upstream, "fetch", "origin", requested_commit)
-        if subprocess.run(
-            ["git", "-C", str(upstream), "merge-base", "--is-ancestor",
-             requested_commit, f"origin/{branch}"]
-        ).returncode != 0:
-            raise ConfigError(
-                f"pinned commit {requested_commit} is not part of origin/{branch}"
-            )
         resolved_commit = requested_commit
+    elif config["meshcore"]["release"] == "latest":
+        tag = latest_release_tag(repository, config["meshcore"]["release_prefix"])
+        git(upstream, "fetch", "origin", f"+refs/tags/{tag}:refs/tags/{tag}")
+        resolved_commit = git(upstream, "rev-parse", f"refs/tags/{tag}^{{commit}}", capture=True)
+        config["meshcore"]["resolved_release"] = tag
     else:
+        git(
+            upstream,
+            "fetch",
+            "--prune",
+            "origin",
+            f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
+        )
         resolved_commit = git(upstream, "rev-parse", f"origin/{branch}", capture=True)
 
     git(upstream, "checkout", "--detach", "--force", resolved_commit)
@@ -146,6 +174,8 @@ def main():
         "upload_port": config["platformio"]["upload_port"],
         "meshcore_repository": config["meshcore"]["repository"],
         "meshcore_branch": config["meshcore"]["branch"],
+        "meshcore_release": config["meshcore"]["release"],
+        "meshcore_resolved_release": config["meshcore"].get("resolved_release", ""),
         "meshcore_requested_commit": config["meshcore"]["commit"],
         "meshcore_resolved_commit": resolved_commit,
         "addon_commit": addon_commit,
