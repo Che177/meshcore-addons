@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UPSTREAM_DIR="$ROOT_DIR/upstream"
-DEFAULT_CONFIG="$ROOT_DIR/config/cert-field-deployment.json"
+DEFAULT_CONFIG="$ROOT_DIR/config/default-room-server-deployment.json"
 
 ACTION="build"
 CONFIG_FILE="$DEFAULT_CONFIG"
@@ -15,7 +15,7 @@ usage() {
 Usage: ./build.sh [build|flash] [options]
 
 Options:
-  --config FILE  Named deployment configuration (default: cert-field-deployment.json)
+  --config FILE  Named deployment configuration (default: default-room-server-deployment.json)
   --port PORT    Serial port used for upload
   --yes          Skip the flash confirmation prompt
   -h, --help     Show this help
@@ -92,7 +92,13 @@ echo
 echo "Building deployment: $DEPLOYMENT"
 echo "PlatformIO environment: $ENVIRONMENT"
 echo "MeshCore commit: $MESHCORE_COMMIT"
-pio run --project-dir "$UPSTREAM_DIR" --environment "$ENVIRONMENT"
+# Upstream mergebin builds the OTA application and combines USB boot images.
+unset MERGED_BIN_PATH
+# Stabilize compiler date macros (including RadioLib) across clean rebuilds.
+SOURCE_DATE_EPOCH="$(git -C "$UPSTREAM_DIR" log -1 --format=%ct)"
+export SOURCE_DATE_EPOCH
+rm -f "$UPSTREAM_DIR/.pio/build/$ENVIRONMENT/firmware-merged.bin"
+pio run --project-dir "$UPSTREAM_DIR" --environment "$ENVIRONMENT" --target mergebin
 python3 "$ROOT_DIR/scripts/package_build.py" --context "$CONTEXT_FILE"
 
 echo

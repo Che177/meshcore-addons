@@ -9,4 +9,5 @@ dist/
 scripts/__pycache__/
 *.pyc
 src/generated/
-config/*.local.json
+config/*.json
+!config/default-room-server-deployment.json

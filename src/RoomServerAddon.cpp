@@ -39,7 +39,11 @@ public:
 
     uint16_t snapshot;
     if (!gpio_expander_.readSnapshot(snapshot)) {
-      reportFailure("MCP23017 contact snapshot read failed", now);
+      // Power loss can clear pull-ups. Schedule a full retry without sleeping
+      // in the mesh loop or treating a failed read as a contact transition.
+      initialized_ = false;
+      next_initialize_attempt_ = now + AddonConfig::INITIALIZE_RETRY_MS;
+      reportFailure("MCP23017 contact snapshot read failed; retrying", now);
       return;
     }
 
@@ -80,6 +84,7 @@ public:
       const char* message = door_inputs_[i].stable_state
                               ? config.active_message
                               : config.inactive_message;
+      // Keep debouncing during service, but publish only service changes.
       if (service_mode_enabled_) {
 #if defined(ENABLE_MCP23017_CONTACT_DEBUG) && ENABLE_MCP23017_CONTACT_DEBUG == 1
         Serial.printf("MCP23017 debug: suppressed by service mode: %s\n", message);
@@ -127,6 +132,7 @@ private:
       return false;
     }
 
+    // At boot and reconnect the first sample is a baseline, never an event.
     setInitialState(service_switch_,
                     contactActive(snapshot, AddonConfig::SERVICE_SWITCH_PIN), now);
     service_mode_enabled_ = service_switch_.stable_state;
@@ -181,6 +187,7 @@ private:
 #if defined(ENABLE_MCP23017_CONTACT_DEBUG) && ENABLE_MCP23017_CONTACT_DEBUG == 1
     Serial.printf("MCP23017 debug: MyMesh::addSystemPost(\"%s\")\n", message);
 #endif
+    // Native Room Server owns identity, storage and delivery, just as for room.post.
     mesh.addSystemPost(message);
   }
 

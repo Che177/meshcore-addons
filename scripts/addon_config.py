@@ -76,6 +76,9 @@ def load_and_validate(path):
     commit = _require(meshcore, "commit", str, "meshcore").strip().lower()
     release = _require(meshcore, "release", str, "meshcore").strip() if "release" in meshcore else ""
     release_prefix = _require(meshcore, "release_prefix", str, "meshcore").strip() if "release_prefix" in meshcore else "room-server-v"
+    tag = meshcore.get("tag", "")
+    if not isinstance(tag, str) or (tag and not re.fullmatch(r"room-server-v[0-9]+[.][0-9]+[.][0-9]+", tag)):
+        raise ConfigError("meshcore.tag must be a stable Room Server tag or empty")
     if release not in ("", "latest"):
         raise ConfigError("meshcore.release must be empty or 'latest'")
     if release and not release_prefix:
@@ -155,6 +158,7 @@ def load_and_validate(path):
             "repository": repository,
             "branch": branch,
             "commit": commit,
+            "tag": tag,
             "release": release,
             "release_prefix": release_prefix,
         },
@@ -251,6 +255,9 @@ static constexpr uint32_t DIAGNOSTIC_INTERVAL_MS = {timings["diagnostic_interval
 def render_platformio(config):
     platformio = config["platformio"]
     firmware = config["firmware"]
+    # Inherit server sources (including UI) and OTA libraries. Start flags from
+    # the board so upstream sample passwords never override deployment defaults.
+    server = "env:" + platformio["build_platform"]
     base = platformio["base_section"]
     debug = 1 if config["diagnostics"]["mcp23017_contact_debug"] else 0
     upload_port = (
@@ -259,18 +266,15 @@ def render_platformio(config):
         else ""
     )
     return f'''[env:{platformio["environment"]}]
-extends = {base}
+extends = {server}
 {upload_port}build_flags =
   ${{{base}.build_flags}}
+  -I src/helpers/ui/server
   -D ADVERT_LAT={firmware["advert_lat"]}
   -D ADVERT_LON={firmware["advert_lon"]}
   -include examples/simple_room_server/meshcore_addons/generated/FirmwareConfig.h
   -D ENABLE_ROOM_SERVER_EXTENSION=1
   -D ENABLE_MCP23017_CONTACT_DEBUG={debug}
   -I examples/simple_room_server
-build_src_filter = ${{{base}.build_src_filter}}
-  +<../examples/simple_room_server>
-lib_deps =
-  ${{{base}.lib_deps}}
-  ${{esp32_ota.lib_deps}}
+build_src_filter = ${{{server}.build_src_filter}}
 '''

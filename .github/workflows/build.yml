@@ -18,4 +18,4 @@ jobs:
       - name: Validate configuration code
         run: python -m unittest discover -s tests -v
       - name: Build from a clean checkout
-        run: ./build.sh --config config/cert-field-deployment.json
+        run: ./build.sh

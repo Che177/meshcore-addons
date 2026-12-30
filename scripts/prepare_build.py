@@ -96,7 +96,16 @@ def prepare_checkout(config, upstream):
         raise ConfigError(f"upstream origin is {remote}, expected {repository}")
 
     requested_commit = config["meshcore"]["commit"]
+    # Pin field builds so a new GitHub release cannot silently change firmware.
+    # See "Updating to a newer MeshCore version" in how-to-build.md.
     if requested_commit:
+        tag = config["meshcore"].get("tag")
+        if tag:
+            git(upstream, "fetch", "origin", f"+refs/tags/{tag}:refs/tags/{tag}")
+            actual = git(upstream, "rev-parse", f"refs/tags/{tag}^{{commit}}", capture=True)
+            if actual != requested_commit:
+                raise ConfigError(f"{tag} resolves to {actual}, check meshcore.commit")
+            config["meshcore"]["resolved_release"] = tag
         try:
             git(upstream, "cat-file", "-e", f"{requested_commit}^{{commit}}")
         except subprocess.CalledProcessError:
@@ -126,8 +135,13 @@ def prepare_checkout(config, upstream):
     local_ini = upstream / "platformio.local.ini"
     local_ini.unlink(missing_ok=True)
 
-    git(upstream, "apply", "--check", PATCH)
-    git(upstream, "apply", PATCH)
+    # Only setup and loop hooks belong in upstream main.cpp.
+    try:
+        git(upstream, "apply", "--check", PATCH)
+        git(upstream, "apply", PATCH)
+    except subprocess.CalledProcessError as exc:
+        raise ConfigError("Room Server extension hooks incompatible with this release. "
+                          "Restore the previous pin and ask a developer to review the patch.") from exc
     return git(upstream, "rev-parse", "HEAD", capture=True)
 
 
@@ -155,6 +169,7 @@ def main():
 
     staged = upstream / "examples" / "simple_room_server" / "meshcore_addons"
     shutil.copytree(SOURCE, staged)
+    # Translate validated JSON into compile-time contact tables and private defaults.
     generated = staged / "generated"
     generated.mkdir(parents=True, exist_ok=True)
     (generated / "AddonConfig.h").write_text(render_header(config))

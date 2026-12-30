@@ -6,8 +6,8 @@
     "branch": "dev",
     "release": "latest",
     "release_prefix": "room-server-v",
-    "commit": "",
-    "_comment_commit": "Optional pin: set commit to a full SHA. Previous pin: 626a82fd309c2cde9921a64102e28140b9883a6e"
+    "commit": "a2921870ce519bc05db29e1a8aa6d717ba19624c",
+    "tag": "room-server-v1.19.0"
   },
   "platformio": {
     "build_platform": "Tbeam_SX1262_room_server",

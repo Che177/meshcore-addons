@@ -60,3 +60,17 @@ class ReleaseSelectionTests(unittest.TestCase):
             git.side_effect = lambda upstream, *args, **kw: "https://github.com/meshcore-dev/MeshCore.git" if args[0] == "remote" else "a" * 40
             prepare_checkout({"meshcore": {"repository": "https://github.com/meshcore-dev/MeshCore.git", "branch": "dev", "release": "latest", "commit": "a" * 40}}, upstream)
         latest.assert_not_called()
+
+    @patch("prepare_build.git")
+    def test_tag_mismatch_stops_before_checkout(self, git):
+        from tempfile import TemporaryDirectory
+        repository = "https://github.com/meshcore-dev/MeshCore.git"
+        config = {"meshcore": {"repository": repository, "branch": "dev",
+                              "tag": "room-server-v1.19.0", "commit": "a" * 40}}
+        git.side_effect = [repository, "", "b" * 40]
+        with TemporaryDirectory() as directory:
+            upstream = Path(directory)
+            (upstream / ".git").mkdir()
+            (upstream / ".git" / "meshcore-addons-managed").touch()
+            with self.assertRaisesRegex(ConfigError, "check meshcore.commit"):
+                prepare_checkout(config, upstream)

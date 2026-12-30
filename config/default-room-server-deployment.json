@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "deployment_name": "default",
+  "meshcore": {
+    "repository": "https://github.com/meshcore-dev/MeshCore.git",
+    "branch": "dev",
+    "release": "latest",
+    "release_prefix": "room-server-v",
+    "commit": "a2921870ce519bc05db29e1a8aa6d717ba19624c",
+    "tag": "room-server-v1.19.0"
+  },
+  "platformio": {
+    "build_platform": "Tbeam_SX1262_room_server",
+    "base_section": "LilyGo_TBeam_SX1262",
+    "environment": "",
+    "upload_port": ""
+  },
+  "firmware": {
+    "advert_name": "Tbeam SX1262 Room",
+    "advert_lat": 0.0,
+    "advert_lon": 0.0,
+    "admin_password": "password",
+    "room_password": "hello"
+  },
+  "gpio_expander": {
+    "i2c_address": 32,
+    "service_switch": {
+      "name": "Service mode",
+      "pin": "GPIO_PA0",
+      "active_message": "Service mode enabled",
+      "inactive_message": "Service mode disabled"
+    },
+    "door_inputs": [
+      {
+        "name": "GPIO_PA1",
+        "pin": "GPIO_PA1",
+        "active_message": "GPIO_PA1 shorted",
+        "inactive_message": "GPIO_PA1 not shorted"
+      },
+      {
+        "name": "GPIO_PA2",
+        "pin": "GPIO_PA2",
+        "active_message": "GPIO_PA2 shorted",
+        "inactive_message": "GPIO_PA2 not shorted"
+      },
+      {
+        "name": "GPIO_PA3",
+        "pin": "GPIO_PA3",
+        "active_message": "GPIO_PA3 shorted",
+        "inactive_message": "GPIO_PA3 not shorted"
+      },
+      {
+        "name": "GPIO_PA4",
+        "pin": "GPIO_PA4",
+        "active_message": "GPIO_PA4 shorted",
+        "inactive_message": "GPIO_PA4 not shorted"
+      },
+      {
+        "name": "GPIO_PA5",
+        "pin": "GPIO_PA5",
+        "active_message": "GPIO_PA5 shorted",
+        "inactive_message": "GPIO_PA5 not shorted"
+      },
+      {
+        "name": "GPIO_PA6",
+        "pin": "GPIO_PA6",
+        "active_message": "GPIO_PA6 shorted",
+        "inactive_message": "GPIO_PA6 not shorted"
+      },
+      {
+        "name": "GPIO_PB0",
+        "pin": "GPIO_PB0",
+        "active_message": "GPIO_PB0 shorted",
+        "inactive_message": "GPIO_PB0 not shorted"
+      },
+      {
+        "name": "GPIO_PB1",
+        "pin": "GPIO_PB1",
+        "active_message": "GPIO_PB1 shorted",
+        "inactive_message": "GPIO_PB1 not shorted"
+      },
+      {
+        "name": "GPIO_PB2",
+        "pin": "GPIO_PB2",
+        "active_message": "GPIO_PB2 shorted",
+        "inactive_message": "GPIO_PB2 not shorted"
+      },
+      {
+        "name": "GPIO_PB3",
+        "pin": "GPIO_PB3",
+        "active_message": "GPIO_PB3 shorted",
+        "inactive_message": "GPIO_PB3 not shorted"
+      },
+      {
+        "name": "GPIO_PB4",
+        "pin": "GPIO_PB4",
+        "active_message": "GPIO_PB4 shorted",
+        "inactive_message": "GPIO_PB4 not shorted"
+      },
+      {
+        "name": "GPIO_PB5",
+        "pin": "GPIO_PB5",
+        "active_message": "GPIO_PB5 shorted",
+        "inactive_message": "GPIO_PB5 not shorted"
+      },
+      {
+        "name": "GPIO_PB6",
+        "pin": "GPIO_PB6",
+        "active_message": "GPIO_PB6 shorted",
+        "inactive_message": "GPIO_PB6 not shorted"
+      }
+    ]
+  },
+  "timings": {
+    "debounce_ms": 50,
+    "poll_interval_ms": 10,
+    "initialize_retry_ms": 5000,
+    "diagnostic_interval_ms": 30000
+  },
+  "diagnostics": {
+    "mcp23017_contact_debug": false
+  }
+}

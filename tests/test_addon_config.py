@@ -20,7 +20,7 @@ from addon_config import (
 
 class AddonConfigTests(unittest.TestCase):
     def setUp(self):
-        self.default_path = ROOT / "config" / "cert-field-deployment.json"
+        self.default_path = ROOT / "config" / "default-room-server-deployment.json"
         self.default_data = json.loads(self.default_path.read_text())
 
     def write_config(self, data):
@@ -37,6 +37,7 @@ class AddonConfigTests(unittest.TestCase):
             "Tbeam_SX1262_room_server-meshcore-addons",
         )
         self.assertEqual(config["gpio_expander"]["i2c_address"], 0x20)
+        self.assertEqual(config["deployment_name"], "default")
         self.assertEqual(len(config["gpio_expander"]["door_inputs"]), 13)
 
     def test_empty_commit_follows_latest_release(self):
@@ -66,8 +67,8 @@ class AddonConfigTests(unittest.TestCase):
         self.assertNotIn("GPIO_PA7", header)
         self.assertNotIn("GPIO_PB7", header)
         self.assertIn("GPIO_EXPANDER_ADDRESS = 0x20", header)
-        self.assertIn("{GPIO_PB1, \"Side door\"", header)
-        self.assertIn("{GPIO_PB2, \"Rear door\"", header)
+        self.assertIn("{GPIO_PB1, \"GPIO_PB1\"", header)
+        self.assertIn("{GPIO_PB2, \"GPIO_PB2\"", header)
 
     def test_platformio_debug_flag_is_independent(self):
         config = load_and_validate(self.default_path)

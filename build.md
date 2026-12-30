@@ -1,5 +1,8 @@
 # Build and flash from a clean checkout
 
+See [how-to-build.md](how-to-build.md) for Wi-Fi updates, recovery and the
+step-by-step release upgrade procedure.
+
 This guide starts with no local MeshCore checkout. The addon build script fetches
 canonical MeshCore, applies the room-server extension patch, stages the configured
 addon, and runs PlatformIO.
@@ -50,14 +53,14 @@ The committed configuration can be built as-is, but it contains public placehold
 passwords. Copy it before entering real deployment values:
 
 ```bash
-cp config/cert-field-deployment.json config/cert-field-deployment.local.json
+cp -n config/default-room-server-deployment.json config/my-deployment.json
 ```
 
-Files matching `config/*.local.json` are ignored by Git. Edit the new file with
+Git ignores `config/my-deployment.json`. Edit the new file with
 your preferred text editor, for example:
 
 ```bash
-nano config/cert-field-deployment.local.json
+nano config/my-deployment.json
 ```
 
 Review at least:
@@ -66,7 +69,7 @@ Review at least:
 - `firmware.advert_name`
 - `firmware.admin_password`
 - `firmware.room_password`
-- MCP23017 address, service switch, and door inputs
+- MCP23017 address, service mode switch, and GPIO contact inputs
 - timing and diagnostic settings
 
 The file must remain valid JSON; JSON comments are not supported.
@@ -78,24 +81,15 @@ and GPB7 are output-only on the I2C MCP23017; configuration validation rejects
 them. See the [Microchip MCP23017/MCP23S17 data
 sheet](https://ww1.microchip.com/downloads/aemDocuments/documents/APID/ProductDocuments/DataSheets/MCP23017-Data-Sheet-DS20001952.pdf).
 
-The default configuration follows the latest stable MeshCore room-server release:
-
-```json
-"release": "latest",
-"release_prefix": "room-server-v",
-"commit": ""
-```
-
-The previous pin remains in `_comment_commit` as a reference. To pin again, put a
-complete 40-character SHA in `meshcore.commit`; it overrides release selection.
-JSON does not support literal comments. Clear both `release` and `commit` only
-when you want the latest commit from `meshcore.branch` instead of a release.
-The resolved release tag and commit are recorded in the build manifest.
+The default configuration pins `room-server-v1.19.0`. For another stable
+release, change `meshcore.tag` and `meshcore.commit` together. The build
+verifies their correspondence. An empty commit with `release` set to
+`latest` follows the latest stable Room Server release and ignores the tag.
 
 ## 4. Build the firmware
 
 ```bash
-./build.sh --config config/cert-field-deployment.local.json
+./build.sh --config config/my-deployment.json
 ```
 
 For a build using the committed public configuration instead:
@@ -118,15 +112,17 @@ Nothing is uploaded to hardware during a normal build.
 Firmware binaries and their manifest are written to:
 
 ```text
-dist/cert-field-deployment/<UTC-build-timestamp>/
+dist/<deployment_name>/<UTC-build-timestamp>/
 ```
 
 The directory contains:
 
-- `firmware.bin`
+- `firmware.bin` for USB or Wi-Fi OTA application updates
+- `firmware-merged.bin` for USB installation at offset 0
 - `bootloader.bin`
 - `partitions.bin`
 - `manifest.json`
+- `SHA256SUMS`
 
 Check `manifest.json` for the exact MeshCore commit, addon commit, configuration
 hash, environment, file sizes, and binary hashes used by that build.
@@ -149,7 +145,7 @@ If exactly one serial device is connected, the flash command can detect it. Usin
 
 ```bash
 ./build.sh flash \
-  --config config/cert-field-deployment.local.json \
+  --config config/my-deployment.json \
   --port /dev/ttyUSB0
 ```
 
@@ -180,7 +176,7 @@ value to `false` for the normal field build.
 Run the same command again:
 
 ```bash
-./build.sh --config config/cert-field-deployment.local.json
+./build.sh --config config/my-deployment.json
 ```
 
 The script resolves the latest stable room-server release (or an explicit commit
